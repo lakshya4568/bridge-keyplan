@@ -1,0 +1,221 @@
+{
+  "name": "default",
+  "description": "How a finished run is judged. Words and limits only: the logic is in audit.py, nothing here names a drawing.",
+  "level_roles": {
+    "ERROR": "hard",
+    "WARNING": "data"
+  },
+  "roles": {
+    "TRACKS_ONE_PASS": "hard",
+    "PROPOSED_TRACK_FOUND": "context",
+    "ZOOM_ADEQUATE": "style",
+    "VALUES_CONFIRMED": "confirm",
+    "NO_OPEN_SUGGESTIONS": "confirm"
+  },
+  "severity_of_role": {
+    "hard": "critical",
+    "data": "review",
+    "context": "info",
+    "style": "info",
+    "confirm": "confirm"
+  },
+  "implied_by": {
+    "TRACK_SHOWN": "TRACK_FOUND",
+    "STANDARD_SYMBOL": "TRACK_FOUND",
+    "BRIDGE_SYMBOL_SHOWN": "TRACK_FOUND",
+    "SYMBOL_HALVES_MATCH_TRACKS": "TRACK_FOUND",
+    "EXISTING_TRACK_FOUND": "TRACK_FOUND",
+    "PROPOSED_TRACK_FOUND": "TRACK_FOUND",
+    "GRADE_SHOWN": "TRACK_FOUND",
+    "GRADE_POSTS_EXG": "TRACK_FOUND",
+    "GRADE_POSTS_PRO": "TRACK_FOUND",
+    "ALL_POSTS_PLACED": "TRACK_FOUND",
+    "BOUNDARY_SHOWN": "TRACK_FOUND",
+    "BOUNDARY_TOP": "TRACK_FOUND",
+    "BOUNDARY_BOTTOM": "TRACK_FOUND"
+  },
+  "limits": {
+    "straight_deg": 2.0,
+    "bend_deg": 10.0,
+    "sharp_deg": 30.0,
+    "high_confidence": 0.8,
+    "low_confidence": 0.6,
+    "list_cap": 12,
+    "worst": 15
+  },
+  "tiers": {
+    "failed": "A hard check failed: something the key plan must have is not on it, or the export itself failed.",
+    "needs_data": "Nothing failed outright, but information is missing or doubtful: a track, a grade post, a station, a curve, or a detection the engine itself flagged.",
+    "ready_to_confirm": "Every hard check and every data check passed. Only the values the engine inferred (for example station names) wait for a person to confirm them.",
+    "confirmed": "Every check passed and a person confirmed every inferred value."
+  },
+  "items": [
+    {
+      "item": "chainage",
+      "checks": [
+        "CHAINAGE_KNOWN"
+      ]
+    },
+    {
+      "item": "track",
+      "checks": [
+        "TRACK_FOUND",
+        "TRACK_SHOWN"
+      ]
+    },
+    {
+      "item": "existing track",
+      "checks": [
+        "EXISTING_TRACK_FOUND"
+      ]
+    },
+    {
+      "item": "bridge symbol",
+      "checks": [
+        "STANDARD_SYMBOL",
+        "BRIDGE_SYMBOL_SHOWN"
+      ]
+    },
+    {
+      "item": "grade posts",
+      "checks": [
+        "GRADE_SHOWN",
+        "GRADE_POSTS_EXG",
+        "ALL_POSTS_PLACED"
+      ]
+    },
+    {
+      "item": "stations",
+      "checks": [
+        "STATION_PREVIOUS",
+        "STATION_NEXT"
+      ]
+    },
+    {
+      "item": "railway boundary",
+      "checks": [
+        "BOUNDARY_SHOWN",
+        "BOUNDARY_TOP",
+        "BOUNDARY_BOTTOM"
+      ]
+    },
+    {
+      "item": "curve details",
+      "derived": "curve"
+    }
+  ],
+  "gaps": {
+    "EXPORT_FAILED": {
+      "title": "Export failed",
+      "action": "Open the sheet's extract.json: its errors say what stopped it."
+    },
+    "CHAINAGE_KNOWN": {
+      "title": "Bridge chainage unknown",
+      "action": "Type the chainage on the sheet, or check the bridge's label in the drawing."
+    },
+    "TRACK_FOUND": {
+      "title": "No track on the sheet",
+      "action": "The drawing holds no track line near this bridge. Check the drawing; in a yard or junction draw the sheet by hand."
+    },
+    "TRACK_SHOWN": {
+      "title": "Track missing from the exported file",
+      "action": "Re-export this bridge; if it happens again the sheet and its file disagree."
+    },
+    "EXISTING_TRACK_FOUND": {
+      "title": "Existing track not found",
+      "action": "The drawing holds no existing track at this bridge. If one should be there, check that its line runs past the bridge."
+    },
+    "PROPOSED_TRACK_FOUND": {
+      "title": "No proposed track",
+      "action": "Nothing proposed is drawn here. Fine if no work is planned at this bridge."
+    },
+    "STANDARD_SYMBOL": {
+      "title": "Bridge symbol not drawn",
+      "action": "There is no track to set the symbol on. See the track gap."
+    },
+    "BRIDGE_SYMBOL_SHOWN": {
+      "title": "Bridge symbol missing from the exported file",
+      "action": "Re-export this bridge."
+    },
+    "SYMBOL_HALVES_MATCH_TRACKS": {
+      "title": "Symbol halves do not match the tracks",
+      "action": "Open the sheet: the red half must stand on the proposed track and the black half on the existing one."
+    },
+    "GRADE_SHOWN": {
+      "title": "No grade post near the bridge",
+      "action": "No grade post was found for this chainage. Check that the drawing's posts carry a chainage, a level and the grades."
+    },
+    "GRADE_POSTS_EXG": {
+      "title": "No existing grade post on the sheet",
+      "action": "The drawing holds no existing grade post within reach of this bridge."
+    },
+    "GRADE_POSTS_PRO": {
+      "title": "No proposed grade post on the sheet",
+      "action": "The drawing holds no proposed grade post within reach of this bridge."
+    },
+    "ALL_POSTS_PLACED": {
+      "title": "A grade post did not fit on the sheet",
+      "action": "Open the sheet and hide or move a post; the neighbourhood of this bridge is crowded."
+    },
+    "STATION_PREVIOUS": {
+      "title": "Previous station not named",
+      "action": "The drawing names no station before this bridge. Type it on the sheet."
+    },
+    "STATION_NEXT": {
+      "title": "Next station not named",
+      "action": "The drawing names no station after this bridge. Type it on the sheet."
+    },
+    "BOUNDARY_SHOWN": {
+      "title": "Railway boundary not drawn",
+      "action": "The drawing has a boundary here that the sheet did not draw. Switch between the schematic and the drawn boundary."
+    },
+    "BOUNDARY_TOP": {
+      "title": "Railway boundary not drawn above the tracks",
+      "action": "Switch the boundary style on the sheet, or check the boundary lines in the drawing."
+    },
+    "BOUNDARY_BOTTOM": {
+      "title": "Railway boundary not drawn below the tracks",
+      "action": "Switch the boundary style on the sheet, or check the boundary lines in the drawing."
+    },
+    "NO_TEXT_OVERLAP": {
+      "title": "Text overlaps on the sheet",
+      "action": "Open the sheet and move the colliding text."
+    },
+    "TRACKS_ONE_PASS": {
+      "title": "A track doubles back over itself",
+      "action": "The plan draws a line more than once and the joining step missed it. Report this drawing."
+    },
+    "VALUES_CONFIRMED": {
+      "title": "Values wait for a person to confirm",
+      "action": "Open the sheet in the review page and confirm or correct the values listed."
+    },
+    "NO_OPEN_SUGGESTIONS": {
+      "title": "Vision-reading suggestions wait for a decision",
+      "action": "Accept or dismiss them in the review page."
+    },
+    "OPEN_SUGGESTIONS": {
+      "title": "Vision-reading suggestions wait for a decision",
+      "action": "Accept or dismiss them in the review page."
+    },
+    "ZOOM_ADEQUATE": {
+      "title": "The curve needed a wider view",
+      "action": "Check that the bend is readable at this zoom."
+    },
+    "CURVE_BEND_NO_TABLE": {
+      "title": "Track bends but the sheet has no curve details",
+      "action": "No curve box in the drawing covers this chainage, or it could not be tied to a chainage range. Add the details by hand."
+    },
+    "LOW_CONFIDENCE": {
+      "title": "The engine itself flagged this detection",
+      "action": "Check the bridge's number and chainage against its label in the drawing."
+    },
+    "NOT_SEEN_IN_READING": {
+      "title": "The independent reading did not list this bridge",
+      "action": "Look at the drawing here: the label may be hard to read, or this may not be a bridge."
+    },
+    "CURVE_DETAILS_DISPUTED": {
+      "title": "The independent reading disputes this curve's details",
+      "action": "Compare the curve box in the drawing with the table on the sheet, then accept or dismiss the suggestion."
+    }
+  }
+}

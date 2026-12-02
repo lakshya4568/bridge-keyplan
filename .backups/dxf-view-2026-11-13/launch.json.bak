@@ -1,0 +1,111 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "aagento-bridge-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "aagento-bridge",
+        "start"
+      ],
+      "port": 4200
+    },
+    {
+      "name": "dxf-autoparam-demo",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "--directory",
+        "dxf-autoparam",
+        "run",
+        "dxf-autoparam",
+        "serve",
+        "examples/rcc_box_half_section_half_elevation.dxf",
+        "--port",
+        "8790"
+      ],
+      "port": 8790
+    },
+    {
+      "name": "dxf-autoparam-xx",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "--directory",
+        "dxf-autoparam",
+        "run",
+        "dxf-autoparam",
+        "serve",
+        "examples/sectional_elevation_xx.dxf",
+        "--answer",
+        "tests/fixtures/sectional_elevation_xx.answer.json",
+        "--port",
+        "8791"
+      ],
+      "port": 8791
+    },
+    {
+      "name": "dxf-autoparam-replay",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "--directory",
+        "dxf-autoparam",
+        "run",
+        "python",
+        "tools/serve_replay.py",
+        "examples/sectional_elevation_xx.dxf",
+        "tests/fixtures/sectional_elevation_xx.answer.json",
+        "--port",
+        "8793"
+      ],
+      "port": 8793
+    },
+    {
+      "name": "dxf-autoparam-plan",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "--directory",
+        "dxf-autoparam",
+        "run",
+        "dxf-autoparam",
+        "serve",
+        "../final-output/plan-demo/box_2cell.dxf",
+        "--project",
+        "../final-output/plan-demo/box_2cell.autoparam.json",
+        "--port",
+        "8798"
+      ],
+      "port": 8798
+    },
+    {
+      "name": "lsection-ui",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "--directory",
+        "lsection-tool",
+        "run",
+        "lsection",
+        "serve",
+        "--port",
+        "8765"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "bridge-keyplan",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "--directory",
+        "bridge-keyplan",
+        "run",
+        "bridge-keyplan",
+        "serve",
+        "/Users/proximus/Downloads/Revised Working Plan Alignment (JRU_RDG) 4.dxf",
+        "--out",
+        "output/v4",
+        "--port",
+        "8791"
+      ],
+      "port": 8791
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "name": "default",
+  "description": "Common railway drawing vocabulary. Copy and edit this file for a new convention; the engine reads no drawing-specific word from anywhere else.",
+  "identity_patterns": [
+    "\\b(?:BR(?:IDGE|DG|G)?|CULV(?:ERT)?|VIADUCT|RUB|ROB|LHS|MNB|MJB)\\b\\.?[\\s\\-_]*N(?:O|UMBER)\\b\\.?[\\s:\\-_#]*(?P<id>[O0]?\\d{1,4}(?:[A-Z](?![A-Z]))?)",
+    "\\b(?:RUB|ROB|LHS|MNB|MJB)[\\s\\-_]+(?P<id>\\d{1,4}(?:[A-Z](?![A-Z]))?)\\b",
+    "\\bBRIDGE[\\s\\-_]+(?P<id>\\d{1,4}(?:[A-Z](?![A-Z]))?)\\b"
+  ],
+  "structure_keywords": {
+    "RUB": [
+      "\\bRUB\\b",
+      "ROAD UNDER ?BRIDGE",
+      "\\bR\\.U\\.B\\b"
+    ],
+    "ROB": [
+      "\\bROB\\b",
+      "ROAD OVER ?BRIDGE",
+      "\\bR\\.O\\.B\\b",
+      "\\bFLYOVER\\b"
+    ],
+    "FOB": [
+      "\\bFOB\\b",
+      "FOOT OVER ?BRIDGE",
+      "\\bF\\.O\\.B\\b"
+    ],
+    "LHS": [
+      "\\bLHS\\b",
+      "LIMITED HEIGHT SUBWAY"
+    ],
+    "VIADUCT": [
+      "\\bVIADUCT\\b"
+    ],
+    "MAJOR_BRIDGE": [
+      "\\bMAJOR\\s+BR(?:IDGE|G)?\\b",
+      "\\bMJB\\b"
+    ],
+    "MINOR_BRIDGE": [
+      "\\bMINOR\\s+BR(?:IDGE|G)?\\b",
+      "\\bMNB\\b"
+    ],
+    "CULVERT": [
+      "\\bCULVERT\\b"
+    ],
+    "BRIDGE": [
+      "\\bBRIDGE\\b",
+      "\\bBRDG\\b"
+    ]
+  },
+  "standalone_kinds": [
+    "RUB",
+    "ROB",
+    "FOB",
+    "LHS",
+    "VIADUCT",
+    "MAJOR_BRIDGE",
+    "MINOR_BRIDGE",
+    "CULVERT",
+    "BRIDGE"
+  ],
+  "construction_types": [
+    "RCC TWIN BOX",
+    "RCC BOX",
+    "RCC PIPE",
+    "DIA RCC PIPE",
+    "RCC SLAB",
+    "PSC SLAB",
+    "PSC GIRDER",
+    "PSC BOX",
+    "COMPOSITE GIRDER",
+    "OPEN WEB GIRDER",
+    "OPEN WEB GRIDER",
+    "PLATE GIRDER",
+    "STEEL GIRDER",
+    "STONE ARCH",
+    "BRICK ARCH",
+    "ARCH",
+    "RCC",
+    "PIPE"
+  ],
+  "chainage_patterns": [
+    {
+      "form": "km_m",
+      "regex": "\\bKM\\.?\\s*[:\\-]?\\s*(?P<km>\\d{1,4})\\s*[/+]\\s*(?P<m>\\d{1,4}(?:\\.\\d+)?)"
+    },
+    {
+      "form": "plus",
+      "regex": "\\bCH(?:AINAGE)?\\.?\\s*[:\\-]?\\s*(?P<km>\\d{1,4})\\s*\\+\\s*(?P<m>\\d{1,3}(?:\\.\\d+)?)"
+    },
+    {
+      "form": "value",
+      "regex": "\\b(?P<prefix>PRO\\.?\\s*)?CH(?:AINAGE)?\\.?\\s*[:\\-]?\\s*(?P<value>\\d[\\d ]*(?:\\.\\d+)?)"
+    },
+    {
+      "form": "value",
+      "regex": "\\bKM\\.?\\s*[:\\-]?\\s*(?P<value>\\d{4,}(?:\\.\\d+)?)\\s*M\\b"
+    }
+  ],
+  "status_patterns": {
+    "PROPOSED": [
+      "\\bPRO\\.?\\s*TO BE\\b",
+      "\\bPROPOSED\\b",
+      "\\bTO BE EXTENDED\\b",
+      "\\bTO BE EXTD\\b",
+      "\\bTO BE CONVERTED\\b",
+      "\\bCONVERTED\\b",
+      "\\bPRO\\.\\s"
+    ],
+    "EXISTING": [
+      "\\bEXG\\b",
+      "\\bEXISTING\\b",
+      "\\bEXTG\\b"
+    ]
+  },
+  "level_patterns": {
+    "RL": "\\bR\\.?L\\.?\\s*[:\\-=]?\\s*(\\d{2,5}\\.\\d+)",
+    "FL": "\\bF\\.?L\\.?\\s*[:\\-=]?\\s*(\\d{2,5}\\.\\d+)",
+    "BL": "\\bB\\.?L\\.?\\s*[:\\-=]?\\s*(\\d{2,5}\\.\\d+)",
+    "HFL": "\\bHFL\\.?\\s*[:\\-=]?\\s*(\\d{2,5}\\.\\d+)",
+    "RDL": "\\bRDL\\.?\\s*[:\\-=]?\\s*(\\d{2,5}\\.\\d+)"
+  },
+  "symbol_name_pattern": "bridge|brg|culvert|abutment|viaduct",
+  "span_pattern": "\\b\\d+(?:\\.\\d+)?\\s*[Xx×]\\s*\\d+(?:\\.\\d+)?(?:\\s*[Xx×]\\s*\\d+(?:\\.\\d+)?)?(?:\\s*M\\b)?(?:\\s*\\+\\s*\\d+(?:\\.\\d+)?\\s*[Xx×]\\s*\\d+(?:\\.\\d+)?(?:\\s*[Xx×]\\s*\\d+(?:\\.\\d+)?)?(?:\\s*M\\b)?)*",
+  "grade_post": {
+    "seed": "\\b(?P<kind>EXG|EXIST\\w*|PRO|PROP\\w*)\\.?\\s*(?:GP|GRADE\\s*POST|GRADIENT\\s*POST)\\b",
+    "line": "\\bFOR\\s+(?P<line>UP|DN|DOWN|UP\\s*&\\s*DN|[A-Z0-9 \\-]+?)(?:\\s+LINE|\\s+NL|$)",
+    "value": "\\b(?P<dir>R|F|RISE|FALL)\\s*[:\\-]?\\s*(?:1\\s*IN\\s*)?(?P<n>\\d+(?:\\.\\d+)?)\\b|\\b(?P<level>LEVEL|LVL)\\b",
+    "level": "\\bR\\.?L\\.?\\s*[:\\-=]?\\s*(?P<v>\\d{1,5}(?:\\.\\d+)?)"
+  },
+  "curve": {
+    "seed": "\\bCURVE\\s*NO\\.?\\s*[-:]?\\s*(?P<no>\\w+)|\\bC\\.?\\s*NO\\.?\\s*[-:]\\s*(?P<no2>\\w+)",
+    "fields": {
+      "delta": "[Δ∆]\\s*[:=]?\\s*(?P<v>[\\d°'\\\" .]+(?:\\((?:L|R)\\.?H\\.?\\))?)",
+      "radius": "\\bR\\s*[-:=]\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "degree": "\\bD\\s*[-:=]\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "tl": "\\bTL\\s*[:=]?\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "cl": "(?<![A-Z])CL\\s*[:=]?\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "tcl": "\\bTCL\\s*[:=]?\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "trl": "\\bTRL\\s*[:=]?\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "se": "\\bSE\\s*[:=]?\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "shift": "\\bSHIFT\\s*[:=]?\\s*(?P<v>\\d+(?:\\.\\d+)?)",
+      "speed": "\\bSPEED\\s*[:=]?\\s*(?P<v>\\d+(?:\\.\\d+)?)"
+    },
+    "point": "\\b(?P<kind>EXG|PRO)?\\.?\\s*(?:(?P<side>UP|DN)\\s+)?(?P<name>TTC|TP|TCC)\\s*-?\\s*(?P<n>[12])\\b"
+  },
+  "track_line_words": {
+    "UP": [
+      "\\bUP\\b"
+    ],
+    "DN": [
+      "\\bDN\\b",
+      "\\bDOWN\\b"
+    ]
+  },
+  "station_pattern": "\\b(?P<name>[A-Z][A-Z .]{2,}?)\\s+(?:STN|STATION)\\b",
+  "roles": {
+    "track_layers": "(?<!\\w)(track|rail.?line|alignment|prop.?line|main.?line)(?!.*flag)",
+    "boundary_layers": "boundar|\\bland\\b|\\brow\\b|\\brhs\\b|\\blhs\\b|fenc",
+    "proposed_layers": "\\bpro\\b|\\bprop|proposed|proposal"
+  }
+}

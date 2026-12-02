@@ -1,0 +1,106 @@
+{
+  "name": "railway-keyplan-a3",
+  "basis": "Layout read from the project's own key plans: north box top right, label with leader, horizontal tracks named at the left, boundaries, gradient posts, curve table, legend bottom left, KEY PLAN block bottom right. No published RDSO key-plan standard was available, so nothing here is taken from one.",
+  "page": {
+    "width": 420,
+    "height": 297,
+    "margin": 10
+  },
+  "regions": {
+    "top_strip": 18,
+    "grade_row": 20,
+    "grade_rows_max": 3,
+    "bottom_strip": 52,
+    "header_col": 34
+  },
+  "text": {
+    "title": 5.0,
+    "subtitle": 3.2,
+    "label": 3.0,
+    "body": 2.4,
+    "small": 1.9
+  },
+  "window": {
+    "min_half": 180.0,
+    "max_half": 300.0,
+    "scales": [
+      1000,
+      1250,
+      1500,
+      2000,
+      2500,
+      3000,
+      4000,
+      5000
+    ],
+    "prefer_max_scale": 1500,
+    "plan_clearance_mm": 34
+  },
+  "layers": {
+    "KP_FRAME": {
+      "color": 7,
+      "lw": 35
+    },
+    "KP_GRID": {
+      "color": 8,
+      "lw": 13
+    },
+    "KP_TRACK_EXG": {
+      "color": 7,
+      "lw": 35
+    },
+    "KP_TRACK_PRO": {
+      "color": 1,
+      "lw": 35,
+      "ltype": "DASHED"
+    },
+    "KP_BOUNDARY_EXG": {
+      "color": 3,
+      "lw": 25
+    },
+    "KP_BOUNDARY_PRO": {
+      "color": 6,
+      "lw": 25
+    },
+    "KP_BRIDGE": {
+      "color": 7,
+      "lw": 50
+    },
+    "KP_BRIDGE_PRO": {
+      "color": 1,
+      "lw": 50
+    },
+    "KP_FLOW": {
+      "color": 5,
+      "lw": 25
+    },
+    "KP_GRADE": {
+      "color": 7,
+      "lw": 18
+    },
+    "KP_GRADE_PRO": {
+      "color": 1,
+      "lw": 18
+    },
+    "KP_CURVE": {
+      "color": 7,
+      "lw": 18
+    },
+    "KP_LEADER": {
+      "color": 7,
+      "lw": 18
+    },
+    "KP_TEXT": {
+      "color": 7,
+      "lw": 13
+    },
+    "KP_TEXT_PRO": {
+      "color": 1,
+      "lw": 13
+    },
+    "KP_TEXT_BDY": {
+      "color": 3,
+      "lw": 13
+    }
+  }
+}

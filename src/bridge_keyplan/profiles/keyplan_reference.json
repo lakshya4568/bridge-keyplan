@@ -1,0 +1,209 @@
+{
+  "name": "rdso-key-plan-nts",
+  "basis": "Measured from the owner-supplied key plan (BR.NO.544). Sizes are in that image's pixels (ref_px wide) and scaled to the page, so the proportions are the reference's. Nothing here comes from another standard.",
+  "page": {
+    "width": 420,
+    "height": 297,
+    "margin": 8
+  },
+  "ref_px": 970,
+  "text": {
+    "station": 17,
+    "note": 13,
+    "label": 15,
+    "track": 13,
+    "grade": 11.5,
+    "legend": 12.5,
+    "title": 22,
+    "scale": 14,
+    "dim": 12,
+    "mark": 11,
+    "north": 9,
+    "curve": 10.5
+  },
+  "layout": {
+    "station": {
+      "x": 10,
+      "name_y": 27,
+      "arrow_y": 35,
+      "note_y": 50
+    },
+    "north": {
+      "w": 45,
+      "h": 55
+    },
+    "label": {
+      "top": 80,
+      "pitch": 24,
+      "pad": 8
+    },
+    "tracks_y": 0.58,
+    "boundary_gap": 28,
+    "names": {
+      "proposed_x": 0.012,
+      "existing_x": 0.61,
+      "lift": 2.0
+    },
+    "legend": {
+      "x": 4,
+      "y": 4,
+      "pitch": 19,
+      "pad_x": 8,
+      "pad_y": 6
+    },
+    "title": {
+      "x": 0.647,
+      "key_y": 42,
+      "scale_y": 22
+    }
+  },
+  "post": {
+    "arm_min": 62,
+    "stem": 112,
+    "slope_deg": -12.9,
+    "slots": {
+      "previous": 0.15,
+      "next": 0.85,
+      "following": 0.64
+    },
+    "gaps": [
+      30,
+      20,
+      12
+    ],
+    "text_lift": 3.5,
+    "label_gap": 6
+  },
+  "symbol": {
+    "half_gap": 7.2,
+    "hook_dx": 5.0,
+    "hook_dy": 4.0,
+    "pad_exg": 16,
+    "pad_pro": 27,
+    "pad_alone": 15
+  },
+  "dimension": {
+    "offset": 39,
+    "tick": 10,
+    "end_drop": 14
+  },
+  "dash": {
+    "boundary": 53,
+    "boundary_gap": 58
+  },
+  "linetypes": {
+    "KP_DASH": [
+      51,
+      -13
+    ],
+    "KP_DASHDOT": [
+      17,
+      -4,
+      1,
+      -4
+    ]
+  },
+  "scale": {
+    "target_sep_px": [
+      16,
+      30
+    ],
+    "single_track_half_m": 150,
+    "fit_share": 0.28,
+    "list": [
+      250,
+      300,
+      400,
+      500,
+      600,
+      750,
+      1000,
+      1250,
+      1500,
+      2000,
+      2500,
+      3000,
+      4000,
+      5000
+    ]
+  },
+  "window": {
+    "max_half": 300.0
+  },
+  "layers": {
+    "KP_FRAME": {
+      "color": 7,
+      "lw": 35
+    },
+    "KP_TRACK_EXG": {
+      "color": 7,
+      "lw": 50
+    },
+    "KP_TRACK_PRO": {
+      "color": 1,
+      "lw": 50,
+      "ltype": "KP_DASH"
+    },
+    "KP_BOUNDARY_EXG": {
+      "color": 3,
+      "lw": 25
+    },
+    "KP_BOUNDARY_PRO": {
+      "color": 6,
+      "lw": 25
+    },
+    "KP_BRIDGE": {
+      "color": 7,
+      "lw": 70
+    },
+    "KP_BRIDGE_PRO": {
+      "color": 1,
+      "lw": 70
+    },
+    "KP_FLOW": {
+      "color": 5,
+      "lw": 25
+    },
+    "KP_GRADE": {
+      "color": 7,
+      "lw": 25
+    },
+    "KP_GRADE_PRO": {
+      "color": 1,
+      "lw": 25
+    },
+    "KP_LEADER": {
+      "color": 1,
+      "lw": 25
+    },
+    "KP_LEADER_PRO": {
+      "color": 1,
+      "lw": 25,
+      "ltype": "KP_DASHDOT"
+    },
+    "KP_DIM": {
+      "color": 1,
+      "lw": 18
+    },
+    "KP_TEXT": {
+      "color": 7,
+      "lw": 13
+    },
+    "KP_TEXT_PRO": {
+      "color": 1,
+      "lw": 13
+    },
+    "KP_TEXT_BDY": {
+      "color": 3,
+      "lw": 13
+    },
+    "KP_GRID": {
+      "color": 8,
+      "lw": 13
+    },
+    "KP_CURVE": {
+      "color": 7,
+      "lw": 18
+    }
+  }
+}

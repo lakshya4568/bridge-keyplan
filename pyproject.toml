@@ -1,0 +1,45 @@
+[project]
+name = "bridge-keyplan"
+version = "0.1.0"
+description = "Finds every bridge in a railway plan DXF and extracts a key plan for each"
+authors = [
+    { name = "Lakshya Sharma", email = "lakshya4568@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ezdxf>=1.4.5",
+    "fastapi>=0.162.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "openai>=3.41.0",
+    "pillow>=13.0.0",
+    "pymupdf>=2.0",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.32",
+    "shapely>=2.2.0",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+bridge-keyplan = "bridge_keyplan.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B023"]

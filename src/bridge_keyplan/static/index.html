@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge Key Plans</title>
+<style>
+:root{--bg:#f6f6f4;--panel:#fff;--ink:#1d2125;--dim:#667078;--line:#dfe1e3;--ok:#1b7f4b;--warn:#b86a04;--user:#2563eb;--bad:#b42318;--track:#9aa1a8}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--panel:#1f2226;--ink:#e8eaec;--dim:#98a1a9;--line:#32373c;--ok:#3fb27f;--warn:#e0a03a;--user:#6d9dff;--bad:#f0746a;--track:#5e666d}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,system-ui,Segoe UI,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+header{display:flex;gap:14px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:14px;margin:0;font-weight:600}.stat{color:var(--dim)}.stat b{color:var(--ink)}.grow{flex:1}
+a{color:var(--user)}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 9px}
+button{cursor:pointer}button:hover{border-color:var(--dim)}button.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:300px 1fr 520px;min-height:0}
+#list{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--panel)}
+#filters{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}#filters input{flex:1;min-width:0}
+#rows{overflow:auto;flex:1}
+.row{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left;border-width:0 0 1px;border-radius:0;background:none}
+.row:hover{background:var(--bg)}.row.on{background:var(--bg);box-shadow:inset 3px 0 0 var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%}.AUTO_CONFIRMED{background:var(--ok)}.NEEDS_REVIEW{background:var(--warn)}.USER_CONFIRMED,.USER_MODIFIED{background:var(--user)}.REJECTED{background:var(--bad)}
+.sub{color:var(--dim);font-size:12px}.num{font-variant-numeric:tabular-nums;color:var(--dim)}
+#map{position:relative;min-width:0;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#legend{position:absolute;left:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px;display:flex;gap:11px;font-size:12px}
+#legend span{display:flex;gap:5px;align-items:center}
+#mapbar{position:absolute;left:0;right:0;top:0;height:36px;z-index:2;display:flex;gap:8px;align-items:center;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+#map canvas{top:36px;height:calc(100% - 36px)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;background:none;color:var(--dim);padding:3px 12px}.seg button.on{background:var(--ink);color:var(--panel)}
+#dxfTools{display:flex;gap:6px;align-items:center}#dxfTools[hidden]{display:none}
+#mapstat{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;gap:12px;max-width:calc(100% - 20px);padding:3px 9px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--dim);pointer-events:none}#mapstat[hidden]{display:none}
+#coord{font:12px ui-monospace,Menlo,monospace;color:var(--ink)}
+#map.dxf #legend,#map.dxf #mapstat{background:#1f2226d9;border-color:#32373c;color:#e8eaec}#map.dxf #coord{color:#e8eaec}
+#layerpanel{position:absolute;top:42px;right:8px;z-index:3;width:min(340px,calc(100% - 16px));max-height:calc(100% - 56px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:7px;box-shadow:0 6px 22px #0003}#layerpanel[hidden]{display:none}
+#lhead{padding:8px 10px;border-bottom:1px solid var(--line)}#lhead .opts{display:flex;gap:12px;flex-wrap:wrap;margin:7px 0}
+#lrows{overflow:auto;padding:4px 6px}
+.lrow{display:grid;grid-template-columns:auto 12px 1fr auto;gap:7px;align-items:center;padding:2px 4px;border-radius:4px;cursor:pointer}.lrow:hover{background:var(--bg)}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid #8886}.ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side{overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:12px;min-height:0}
+#side h2{font-size:16px;margin:0}#plan{width:100%;aspect-ratio:1.414;background:#fff;border:1px solid var(--line);border-radius:5px;display:grid;place-items:center;overflow:hidden;margin:8px 0;color:#667078}
+#plan img{width:100%;height:100%;object-fit:contain}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.ctl label{color:var(--dim)}
+dl{display:grid;grid-template-columns:96px 1fr;gap:2px 10px;margin:8px 0}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:1px 3px 1px 0;font-size:12px}
+ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{display:flex;justify-content:space-between;gap:8px}.fail{color:var(--bad)}.warn{color:var(--warn)}.pass{color:var(--ok)}
+pre{white-space:pre-wrap;background:var(--bg);padding:7px;border-radius:5px;margin:6px 0;font:12px/1.4 ui-monospace,Menlo,monospace}
+#empty{display:grid;place-items:center;height:100%;color:var(--dim);text-align:center;padding:30px}
+@media (max-width:1100px){main{grid-template-columns:1fr;grid-template-rows:38vh 40vh auto;overflow:auto}body{overflow:auto}#side{border-left:0}}
+#tabs{display:flex;gap:2px}#tabs button{border:0;background:none;color:var(--dim);border-radius:5px}#tabs button.on{background:var(--bg);color:var(--ink);font-weight:600}
+#files{display:none;flex-direction:column;min-height:0;overflow:hidden}body.files main{display:none}body.files #files{display:flex}
+#ftools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}#ftools input{width:240px;max-width:100%}
+#fgrid{flex:1 1 0;min-height:0;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:max-content;gap:12px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden;display:flex;flex-direction:column;min-height:300px}
+.thumb{display:block;flex:none;width:100%;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;aspect-ratio:1.414;cursor:zoom-in}.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.cbody{padding:8px 10px;display:flex;flex-direction:column;gap:5px}.ctitle{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ctitle b{font-size:14px}
+.badge{font-size:11px;padding:0 6px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}.badge.PASSED{color:var(--ok)}.badge.NEEDS_REVIEW{color:var(--warn);background:none}.badge.FAILED{color:var(--bad)}
+.dl{display:flex;gap:5px;flex-wrap:wrap}.dl a{font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--ink)}.dl a:hover{border-color:var(--dim)}.dl a.main{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#fempty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px 20px}
+dialog{width:min(1200px,94vw);max-height:94vh;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:12px}dialog::backdrop{background:#0008}
+dialog img{width:100%;max-height:78vh;object-fit:contain;background:#fff;display:block;border:1px solid var(--line)}#dhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+#side h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:14px 0 4px;font-weight:600}
+.fld{display:inline-flex;gap:3px;align-items:center;margin:1px 4px 1px 0}.fld input{width:100%;min-width:0}
+.row2{display:flex;gap:6px;align-items:center;margin:3px 0}.row2 .fld{flex:1}.row2 input{flex:1}
+.chk{display:inline-flex;gap:4px;align-items:center;color:var(--dim);white-space:nowrap}
+.src{white-space:nowrap;flex:none;font-size:10px;padding:0 4px;border-radius:3px;border:1px solid var(--line);color:var(--dim)}.src.user{color:var(--ok);border-color:var(--ok)}.src.vlm{color:var(--user);border-color:var(--user)}.src.confirm{color:var(--warn);border-color:var(--warn)}
+table.grid{width:100%;border-collapse:collapse;font-size:12px}table.grid th{text-align:left;color:var(--dim);font-weight:500}table.grid td{padding:2px 2px;vertical-align:top}table.grid .fld input{width:72px}
+.sug{border:1px solid var(--user);border-radius:6px;padding:6px 8px;margin:5px 0}
+#audit{display:none;flex-direction:column;min-height:0;overflow:hidden}body.audit main{display:none}body.audit #audit{display:flex}
+#atools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}#atools input{width:240px;max-width:100%}
+#abody{flex:1 1 0;min-height:0;overflow:auto;padding:14px}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.acard{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 10px;text-align:left}.acard b{font-size:20px;font-variant-numeric:tabular-nums}.acard.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.apanels{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-bottom:14px}.apanel{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 12px 10px}.apanel h3{margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+.badge.t-failed{color:var(--bad)}.badge.t-needs_data{color:var(--warn)}.badge.t-ready_to_confirm{color:var(--user)}.badge.t-confirmed{color:var(--ok)}
+.tag.critical{color:var(--bad);border-color:var(--bad)}.tag.review{color:var(--warn);border-color:var(--warn)}.tag.confirm{color:var(--user);border-color:var(--user)}.tag.info{color:var(--dim)}
+#abody tr[data-gap]{cursor:pointer}#abody tr[data-gap]:hover,#abody tr.on{background:var(--bg)}#abody .link{border:0;background:none;color:var(--user);padding:0;text-decoration:underline}
+#abody td{padding:3px 6px;border-bottom:1px solid var(--line)}#abody th{padding:3px 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bridge Key Plans</h1><nav id="tabs"><button id="tabReview" class="on">Review</button><button id="tabFiles">Generated files</button><button id="tabAudit">Audit</button></nav><span id="drawing" class="stat"></span><span id="stats" class="stat"></span><span class="grow"></span>
+  <label><input type="file" id="file" accept=".dxf" hidden><button id="open">Open DXF</button></label>
+  <button id="batch" class="primary" disabled>Export all</button>
+  <a id="rep1" href="/api/report/bridges.csv">Index</a><a id="rep2" href="/api/report/review-report.json">Review report</a><a id="rep3" href="/api/report/manifest.json">Manifest</a>
+  <span id="job" class="stat"></span>
+</header>
+<main>
+  <section id="list">
+    <div id="filters"><input id="q" placeholder="Search number, chainage, span" aria-label="Search">
+      <select id="fstatus" aria-label="Filter"><option value="">All</option><option>NEEDS_REVIEW</option><option>AUTO_CONFIRMED</option><option>USER_CONFIRMED</option><option>USER_MODIFIED</option><option>REJECTED</option></select></div>
+    <div id="rows"></div>
+  </section>
+  <section id="map">
+    <div id="mapbar">
+      <span class="seg" role="group" aria-label="What the map shows"><button id="mvOverview" class="on" title="The bridges on the track, simplified">Overview</button><button id="mvDxf" title="The drawing as the parser read it, in its own coordinates">DXF</button></span>
+      <span id="dxfTools" hidden><button id="dxfFit" title="Fit the body of the drawing">Fit</button><button id="dxfAll" title="Every object, however far out">Extents</button><button id="dxfLayers" aria-expanded="false" title="Layers and what to show">Layers</button></span>
+    </div>
+    <canvas id="cv"></canvas>
+    <div id="layerpanel" hidden>
+      <div id="lhead"><div id="lsum" class="sub"></div>
+        <div class="opts"><label class="chk"><input type="checkbox" id="oText" checked>Text</label><label class="chk"><input type="checkbox" id="oGrid" checked>Grid</label><label class="chk"><input type="checkbox" id="oBridges" checked>Bridges</label><label class="chk" title="Only the rough boundary the parser keeps of a hatch"><input type="checkbox" id="oHatch">Hatch outlines</label></div>
+        <div class="row2"><input id="lq" placeholder="Find a layer" aria-label="Find a layer"><button id="lAll">All</button><button id="lNone">None</button></div></div>
+      <div id="lrows"></div>
+    </div>
+    <div id="mapstat" hidden><span id="dxfInfo"></span><span id="coord"></span></div>
+    <div id="legend"><span><i class="dot AUTO_CONFIRMED"></i>Auto</span><span><i class="dot NEEDS_REVIEW"></i>Review</span><span><i class="dot USER_CONFIRMED"></i>Yours</span><span><i class="dot REJECTED"></i>Rejected</span></div></section>
+  <section id="side"><div id="empty">Pick a bridge from the list or the map.</div></section>
+</main>
+<section id="files">
+  <div id="ftools">
+    <input id="fq" placeholder="Search number, chainage, span" aria-label="Search generated files">
+    <select id="fv" aria-label="Filter by validation"><option value="">All results</option><option value="PASSED">Passed</option><option value="NEEDS_REVIEW">Needs review</option><option value="FAILED">Failed</option></select>
+    <span id="fcount" class="stat"></span><span class="grow"></span>
+    <select id="ffmt" aria-label="Format to download"><option value="dxf">DXF</option><option value="pdf">PDF</option><option value="png">PNG</option><option value="svg">SVG</option><option value="all">All formats</option></select>
+    <a id="fzip" class="dl"><button class="primary">Download shown</button></a>
+  </div>
+  <div id="fgrid"></div>
+</section>
+<section id="audit">
+  <div id="atools">
+    <span id="asum" class="stat"></span><span class="grow"></span>
+    <select id="atierf" aria-label="Filter by tier"><option value="">All tiers</option><option value="failed">Failed</option><option value="needs_data">Needs data</option><option value="ready_to_confirm">Ready to confirm</option><option value="confirmed">Confirmed</option></select>
+    <input id="aq" placeholder="Search bridge or gap" aria-label="Search the audit">
+    <a href="/api/report/AUDIT.md">AUDIT.md</a><a href="/api/report/audit-report.json">JSON</a><button id="arefresh" title="Read the run again, with any readings and suggestions added since">Refresh</button>
+  </div>
+  <div id="abody"></div>
+</section>
+<dialog id="dlg"><div id="dhead"><b id="dtitle"></b><span class="dl" id="dlinks"></span><button id="dclose">Close</button></div><img id="dimg" alt=""><div id="dwhy" class="sub"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), cv=$('#cv'), g=cv.getContext('2d');
+let B=[],T=[],sel=null,view=null,drag=null;
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const api=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json().catch(()=>({detail:r.statusText}))).detail);return r};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function boot(){
+  const s=await(await api('/api/status')).json();
+  if(s.loading.state!=='ready'){$('#drawing').textContent=s.loading.state==='idle'?'Open a DXF to begin':s.loading.state+': '+s.loading.message;if(s.loading.state==='loading')setTimeout(boot,1500);return}
+  $('#drawing').textContent=s.drawing;
+  const x=s.summary,sc=s.scale;
+  $('#stats').innerHTML=`<b>${x.unique_structures}</b> structures · <b>${x.auto_confirmed}</b> auto · <b>${x.needs_review}</b> to review`+(x.numbering_gaps?.length?` · number gaps: ${x.numbering_gaps.length}`:'');
+  const o=await(await api('/api/overview')).json();B=o.bridges;T=o.tracks;X.meta=null;X.data=null;X.err=false;moved=false;fit();
+  if(mode==='dxf'){try{await dxfMeta();dxfFit(false)}catch(e){$('#dxfInfo').textContent=e.message;mapStat()}}
+  list();draw();$('#batch').disabled=false;
+  if(document.body.classList.contains('files'))loadFiles();
+  if(document.body.classList.contains('audit'))loadAudit();
+}
+function fit(){
+  const p=[];T.forEach(l=>l.forEach(q=>p.push(q)));if(!p.length)B.forEach(b=>b.anchor&&p.push(b.anchor));if(!p.length)return;
+  const xs=p.map(q=>q[0]).sort((a,b)=>a-b),ys=p.map(q=>q[1]).sort((a,b)=>a-b),q=(a,f)=>a[Math.floor((a.length-1)*f)];
+  const x0=q(xs,.001),x1=q(xs,.999),y0=q(ys,.001),y1=q(ys,.999),r=cv.getBoundingClientRect(),z=Math.min(r.width/(x1-x0||1),r.height/(y1-y0||1))*.92;
+  view={z,cx:(x0+x1)/2,cy:(y0+y1)/2};
+}
+const sx=x=>cv.clientWidth/2+(x-view.cx)*view.z, sy=y=>cv.clientHeight/2-(y-view.cy)*view.z;
+function draw(){
+  const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,cv.clientWidth,cv.clientHeight);if(!view)return;
+  const dxf=mode==='dxf',ink=dxf?'#e8eaec':css('--ink');
+  if(dxf)drawDxf(d);else{g.strokeStyle=css('--track');g.lineWidth=1;g.beginPath();T.forEach(l=>l.forEach((p,i)=>i?g.lineTo(sx(p[0]),sy(p[1])):g.moveTo(sx(p[0]),sy(p[1]))));g.stroke()}
+  const col={AUTO_CONFIRMED:'--ok',NEEDS_REVIEW:'--warn',USER_CONFIRMED:'--user',USER_MODIFIED:'--user',REJECTED:'--bad'};
+  if(!dxf||X.opt.bridges)B.forEach(b=>{if(!b.anchor)return;const x=sx(b.anchor[0]),y=sy(b.anchor[1]);if(x<-9||y<-9||x>cv.clientWidth+9||y>cv.clientHeight+9)return;g.fillStyle=css(col[b.review_status]);g.beginPath();g.arc(x,y,b===sel?6:3.2,0,7);g.fill();if(view.z>.12){g.fillStyle=ink;g.font='11px system-ui';g.fillText(b.label.replace('BR.NO.',''),x+6,y-5)}});
+  if(sel?.frame){const c=sel.frame.corners_wcs;g.strokeStyle=dxf?'#6d9dff':css('--user');g.lineWidth=1.5;g.beginPath();c.forEach((p,i)=>i?g.lineTo(sx(p[0]),sy(p[1])):g.moveTo(sx(p[0]),sy(p[1])));g.closePath();g.stroke()}
+}
+/* The "DXF" view: the drawing as the parser read it, in its own coordinates, on the same canvas and with the same
+   pan and zoom. The server sends only what the window can show at the zoom (see dxfview.py); this draws it. */
+let mode='overview',moved=false;
+const X={meta:null,data:null,ask:null,seq:0,timer:0,err:false,off:new Set(),opt:{text:true,grid:true,bridges:true,hatch:false}};
+const aciCss=a=>X.meta?.palette?.[a]||'#e8eaec';
+const mapStat=()=>{$('#mapstat').hidden=!($('#dxfInfo').textContent||$('#coord').textContent)};
+async function dxfMeta(){
+  if(!X.meta){X.meta=await(await api('/api/dxf/meta')).json();X.off=new Set(X.meta.layers.filter(l=>!l.on).map(l=>l.id));layerPanel()}
+  return X.meta;
+}
+async function setMode(m){
+  mode=m;X.err=false;
+  $('#mvOverview').classList.toggle('on',m==='overview');$('#mvDxf').classList.toggle('on',m==='dxf');
+  $('#dxfTools').hidden=m!=='dxf';$('#map').classList.toggle('dxf',m==='dxf');
+  if(m!=='dxf'){$('#layerpanel').hidden=true;$('#dxfLayers').setAttribute('aria-expanded','false');$('#dxfInfo').textContent='';mapStat();draw();return}
+  $('#dxfInfo').textContent='Reading the drawing…';mapStat();
+  try{await dxfMeta()}catch(e){$('#dxfInfo').textContent='DXF view: '+e.message;mapStat();return}
+  $('#dxfInfo').textContent='';mapStat();
+  if(!view||!moved)dxfFit(false);else draw();
+}
+function dxfFit(all){
+  const b=X.meta?.bounds?.[all?'all':'robust'];if(!b)return;
+  const w=b[2]-b[0]||1,h=b[3]-b[1]||1;
+  view={z:Math.min(cv.clientWidth/w,cv.clientHeight/h)*.94,cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2};draw();
+}
+function dxfNeeds(){
+  if(X.err||!X.meta||!view)return false;
+  const D=X.data;if(!D)return true;
+  const hw=cv.clientWidth/2/view.z,hh=cv.clientHeight/2/view.z,k=view.z/D.z;
+  return k<.7||k>1.45||view.cx-hw<D.w[0]||view.cx+hw>D.w[2]||view.cy-hh<D.w[1]||view.cy+hh>D.w[3];
+}
+const dxfSchedule=now=>{clearTimeout(X.timer);X.timer=setTimeout(dxfFetch,now?0:130)};
+async function dxfFetch(){
+  if(mode!=='dxf'||!view||!X.meta||!cv.clientWidth)return;
+  const z=view.z,hw=cv.clientWidth/2/z*1.3,hh=cv.clientHeight/2/z*1.3,w=[view.cx-hw,view.cy-hh,view.cx+hw,view.cy+hh],my=++X.seq;
+  X.ask?.abort();const ac=X.ask=new AbortController();
+  $('#dxfInfo').textContent='Loading…';mapStat();
+  const q=new URLSearchParams({x0:w[0],y0:w[1],x1:w[2],y1:w[3],z,off:[...X.off].join(','),text:X.opt.text,hatch:X.opt.hatch});
+  try{
+    const buf=await(await api('/api/dxf/view?'+q,{signal:ac.signal})).arrayBuffer();
+    if(my!==X.seq)return;
+    const D=X.data=dxfDecode(buf,w);
+    $('#dxfInfo').textContent=`${D.shown.toLocaleString()} of ${D.of.toLocaleString()} objects`+(D.truncated?' · zoom in for the rest':D.shown<D.of?' · smaller ones appear as you zoom in':'');
+  }catch(e){if(e.name==='AbortError')return;X.err=true;$('#dxfInfo').textContent='DXF view: '+e.message}
+  mapStat();draw();
+}
+function dxfDecode(buf,w){
+  const hl=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
+  const xy=new Float32Array(buf,4+hl,h.v*2),st=new Uint32Array(buf,4+hl+h.v*8,h.n+1),paths=[],dots=[];
+  h.groups.forEach(([aci,a,b])=>{
+    const p=new Path2D();let any=false;
+    for(let i=a;i<b;i++){
+      const s=st[i],e=st[i+1];
+      if(e-s===1){dots.push(xy[2*s],xy[2*s+1],aci);continue}
+      p.moveTo(xy[2*s],xy[2*s+1]);for(let k=s+1;k<e;k++)p.lineTo(xy[2*k],xy[2*k+1]);any=true;
+    }
+    if(any)paths.push([aci,p]);
+  });
+  return {...h,w,paths,dots};
+}
+function drawDxf(d){
+  const W=cv.clientWidth,H=cv.clientHeight,z=view.z,D=X.data;
+  g.fillStyle='#14161a';g.fillRect(0,0,W,H);
+  if(D){
+    const px=x=>W/2+(D.origin[0]+x-view.cx)*z,py=y=>H/2-(D.origin[1]+y-view.cy)*z;
+    g.save();g.setTransform(d*z,0,0,-d*z,d*px(0),d*py(0));g.lineWidth=1/z;g.lineJoin='round';
+    D.paths.forEach(([a,p])=>{g.strokeStyle=aciCss(a);g.stroke(p)});
+    g.restore();
+    for(let i=0;i<D.dots.length;i+=3){g.fillStyle=aciCss(D.dots[i+2]);g.fillRect(px(D.dots[i])-1,py(D.dots[i+1])-1,2,2)}
+    if(X.opt.text)for(const [x,y,rot,h,s,a,al,wf] of D.texts){
+      const hp=h*z,tx=px(x),ty=py(y);
+      if(hp<3.5||hp>900||tx<-300||tx>W+300||ty<-300||ty>H+300)continue;
+      const lines=s.split('\n'),lh=hp*1.25,va=Math.floor(al/3);
+      g.save();g.translate(tx,ty);if(rot)g.rotate(-rot*Math.PI/180);if(wf!==1)g.scale(wf,1);
+      g.fillStyle=aciCss(a);g.font=hp+'px system-ui,sans-serif';g.textAlign=['left','center','right'][al%3];g.textBaseline=va===2?'top':va===1?'middle':'alphabetic';
+      const top=va===2?0:va===1?-(lines.length-1)*lh/2:-(lines.length-1)*lh;
+      lines.forEach((t,i)=>g.fillText(t,0,top+i*lh));
+      g.restore();
+    }
+  }
+  if(X.opt.grid)dxfGrid(W,H,z);
+  if(dxfNeeds())dxfSchedule();
+}
+function dxfGrid(W,H,z){
+  const raw=96/z,p=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(k=>k*p).find(s=>s>=raw),dec=step<1?Math.min(6,Math.ceil(-Math.log10(step))):0;
+  const x0=view.cx-W/2/z,x1=view.cx+W/2/z,y0=view.cy-H/2/z,y1=view.cy+H/2/z,fx=x=>Math.round(W/2+(x-view.cx)*z)+.5,fy=y=>Math.round(H/2-(y-view.cy)*z)+.5;
+  g.save();g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.07)';g.beginPath();
+  for(let k=Math.ceil(x0/step);k*step<=x1;k++){g.moveTo(fx(k*step),0);g.lineTo(fx(k*step),H)}
+  for(let k=Math.ceil(y0/step);k*step<=y1;k++){g.moveTo(0,fy(k*step));g.lineTo(W,fy(k*step))}
+  g.stroke();
+  g.fillStyle='rgba(255,255,255,.6)';g.font='10px ui-monospace,Menlo,monospace';g.textAlign='left';
+  g.textBaseline='top';for(let k=Math.ceil(x0/step);k*step<=x1;k++)g.fillText((k*step).toFixed(dec),fx(k*step)+3,3);
+  g.textBaseline='bottom';for(let k=Math.ceil(y0/step);k*step<=y1;k++)g.fillText((k*step).toFixed(dec),3,fy(k*step)-2);
+  g.restore();
+}
+function layerPanel(){
+  const m=X.meta;if(!m)return;
+  const nr=Object.entries(m.not_read||{}).map(([k,n])=>`${k} ×${n}`).join(', ');
+  $('#lsum').innerHTML=`${m.prims.toLocaleString()} objects · ${m.texts.toLocaleString()} texts · ${m.layers.length} layers${m.units?` · units in the file header: ${esc(m.units)}`:''}`
+    +(nr?`<br>Not read by the parser: ${esc(nr)}`:'')+(m.paper_space_skipped?`<br>Paper-space entities skipped: ${m.paper_space_skipped}`:'')
+    +(m.hatch_prims?`<br>Hatch fills are not drawn; ${m.hatch_prims.toLocaleString()} hatch outlines are kept.`:'');
+  layerRows();
+}
+function layerRows(){
+  const q=$('#lq').value.toLowerCase();
+  $('#lrows').innerHTML=X.meta.layers.filter(l=>l.name.toLowerCase().includes(q)).map(l=>`<label class="lrow"><input type="checkbox" data-l="${l.id}" ${X.off.has(l.id)?'':'checked'}><i class="sw" style="background:${aciCss(l.aci)}"></i><span class="ln" title="${esc(l.name)}">${esc(l.name)}${l.on?'':' <span class="sub">(off in the file)</span>'}</span><span class="num">${(l.prims+l.texts).toLocaleString()}</span></label>`).join('')||'<div class="sub">No layer matches.</div>';
+}
+function list(){
+  const q=$('#q').value.toLowerCase(),f=$('#fstatus').value;
+  const rows=B.filter(b=>(!f||b.review_status===f)&&(!q||`${b.label} ${b.chainage} ${b.span} ${b.construction} ${b.kind}`.toLowerCase().includes(q)));
+  $('#rows').innerHTML=rows.map(b=>`<button class="row ${sel?.key===b.key?'on':''}" data-k="${esc(b.key)}"><i class="dot ${b.review_status}"></i><span>${esc(b.label)}<div class="sub">${esc(b.kind&&b.kind!=='BRIDGE'?b.kind.replace('_',' ')+' · ':'')}${esc(b.span||b.construction||'')}</div></span><span class="num">${b.chainage??'–'}</span></button>`).join('')||'<div id="empty">Nothing matches.</div>';
+}
+async function pick(key,center=true){
+  let d;try{d=await(await api('/api/bridges/'+key)).json()}catch(e){$('#job').textContent='Server not responding: '+e.message;return}
+  sel=d;
+  if(center&&view&&d.anchor){moved=true;view.cx=d.anchor[0];view.cy=d.anchor[1];view.z=Math.max(view.z,Math.min(cv.clientWidth/(2*d.facts.window_half_m)*.45,2))}
+  list();draw();side(d);render();
+}
+function side(d){
+  $('#side').innerHTML=`<h2>${esc(d.label)}</h2><div class="sub">${esc(d.review_status.replaceAll('_',' ').toLowerCase())} · confidence ${d.confidence}</div>
+  <div id="plan">Rendering…</div>
+  <div class="ctl"><button class="primary" id="ok">Confirm bridge</button><button id="reject">Reject</button><button id="one">Export this</button></div>
+  <div class="ctl" id="links"></div>
+  <div id="cfg">Loading settings…</div>`;
+  $('#ok').onclick=()=>save({review_status:'USER_CONFIRMED'});
+  $('#reject').onclick=()=>save({review_status:'REJECTED'});
+  $('#one').onclick=()=>runExport({keys:[d.key]});
+  loadCfg();
+}
+let C=null;
+const v=f=>f&&typeof f==='object'&&'value' in f?(f.value??''):(f??'');
+const src=f=>!f||typeof f!=='object'||!('source' in f)?'':`<span class="src ${f.confirm?'confirm':f.source}" title="${f.confirm?'needs your confirmation':'from the '+f.source}">${f.confirm?'confirm':f.source}</span>`;
+async function cfgCall(url,opts){
+  try{const r=await api(url,opts);C=await r.json();cfgView();render();return C}
+  catch(e){$('#cfgmsg')?($('#cfgmsg').textContent=e.message):($('#cfg').textContent=e.message)}
+}
+const loadCfg=()=>cfgCall('/api/config/'+sel.key).then(()=>{});
+const change=(path,value)=>cfgCall('/api/config/'+sel.key,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({changes:[{path,value}]})});
+function inp(path,f,ph='',type='text'){return `<span class="fld"><input data-p="${path}" type="${type}" value="${esc(v(f))}" placeholder="${esc(ph)}" aria-label="${esc(ph||path)}">${src(f)}</span>`}
+function cfgView(){
+  const c=C.config,f=C.facts,n=C.needs_confirmation.length;
+  const open=(c.suggestions||[]).filter(s=>s.status==='open');
+  const scales=['NTS','1:500','1:1000','1:1250','1:1500','1:2000','1:2500','1:5000'];
+  const sc=c.views.plan.scale,bdy=c.views.plan.boundary||'schematic';
+  $('#cfg').innerHTML=`
+  <div class="ctl"><button id="vdetect" title="Reads the section before the bridge, then the bridge's own section with both neighbours as context">Read sections with VLM</button><button id="vvalidate">Check plan with VLM</button><button id="creset" title="Back to what the drawing says">Reset</button></div>
+  <div id="cfgmsg" class="sub">${n?`${n} value(s) need your confirmation.`:'All values confirmed or from the drawing.'}</div>
+  ${open.length?`<h3>Suggestions</h3>${open.map(s=>`<div class="sug"><div><b>${esc(s.field)}</b>: ${esc(JSON.stringify(s.current))} → <b>${esc(JSON.stringify(s.value))}</b></div><div class="sub">${esc(s.reason)} · ${Math.round(s.confidence*100)}%</div><div class="ctl"><button data-sa="${s.id}">Accept</button><button data-sd="${s.id}">Dismiss</button></div></div>`).join('')}`:''}
+  <h3>Bridge label</h3>
+  ${c.title.map((t,i)=>`<div class="row2">${inp(`title.${i}.text`,t.text,'label row')}<label class="chk"><input type="checkbox" data-c="title.${i}.proposed" ${t.proposed?'checked':''}>Red</label></div>`).join('')}
+  <div class="ctl"><button id="addrow">Add row</button>${c.title.length?'<button id="droprow">Remove last row</button>':''}</div>
+  <dl><dt>Number</dt><dd>${inp('bridge.id',c.bridge.id)}</dd><dt>Chainage</dt><dd>${inp('bridge.chainage',c.bridge.chainage,'','number')}</dd></dl>
+  <h3>Stations</h3>
+  <dl><dt>Previous</dt><dd>${inp('stations.previous.name',c.stations.previous.name,'station name')}${inp('stations.previous.note',c.stations.previous.note,'code or chainage')}</dd>
+  <dt>Next</dt><dd>${inp('stations.next.name',c.stations.next.name,'station name')}${inp('stations.next.note',c.stations.next.note,'code or chainage')}</dd></dl>
+  <div class="ctl"><button id="stall" title="Every bridge the drawing places between the same two stations">Use these stations for all bridges between them</button></div>
+  <h3>Direction</h3>
+  <div class="row2"><input id="dirtext" placeholder="e.g. reverse, north up, chainage increasing to the left, rotate 10" aria-label="Direction instruction"><button id="dirgo">Apply</button></div>
+  <div class="ctl"><button data-dir="reverse">Reverse</button><button data-dir="north up">North up</button><button data-dir="reset">Reset</button></div>
+  <div class="sub">${esc(C.explanation)}${c.direction.instruction?` (from “${esc(c.direction.instruction)}”, read by ${esc(c.direction.read_by||'rules')})`:''}</div>
+  <h3>Grade posts</h3>
+  <table class="grid"><tr><th></th><th>Post</th><th>Chainage</th><th>Before</th><th>After</th><th>RL</th></tr>
+  ${c.grades.map((g,i)=>`<tr><td><input type="checkbox" data-c="grades.${i}.show" ${g.show?'checked':''} aria-label="Show"></td><td>${esc(g.kind)} ${esc(g.line)}<div class="sub">${esc(g.role)}</div></td>
+  <td>${inp(`grades.${i}.chainage`,g.chainage,'','number')}</td><td>${inp(`grades.${i}.before`,g.before)}</td><td>${inp(`grades.${i}.after`,g.after)}</td><td>${inp(`grades.${i}.level`,g.level,'','number')}</td></tr>`).join('')||'<tr><td colspan="6" class="sub">No grade post found for this chainage.</td></tr>'}
+  </table>
+  <h3>Curve</h3>
+  <label class="chk"><input type="checkbox" data-c="curve.show" ${c.curve.show?'checked':''}>Show curve details</label>
+  ${Object.keys(c.curve.fields).length?`<dl>${Object.entries(c.curve.fields).map(([k,fv])=>`<dt>${esc(k.toUpperCase())}</dt><dd>${inp('curve.fields.'+k,fv)}</dd>`).join('')}</dl>`:'<div class="sub">The bridge is not on a curve the drawing describes.</div>'}
+  <h3>View and measurement</h3>
+  <dl><dt>Scale</dt><dd><select id="scale" aria-label="Scale">${scales.map(x=>`<option ${x===sc?'selected':''}>${x}</option>`).join('')}</select> <span class="sub">${esc(f.scale_label||'')}</span></dd>
+  <dt>Track spacing</dt><dd><label class="chk"><input type="checkbox" data-c="measure.track_spacing" ${c.measure.track_spacing?'checked':''}>Show</label> ${f.track_spacing_m!=null?`${f.track_spacing_m} m, measured on the geometry`:'not measurable here'}</dd>
+  <dt>Track names</dt><dd>${inp('tracks.existing',c.tracks.existing)}${inp('tracks.proposed',c.tracks.proposed)}</dd>
+  <dt>Railway boundary</dt><dd><select id="bdy" aria-label="Railway boundary"><option value="schematic" ${bdy==='schematic'?'selected':''}>Parallel to the tracks (like the reference)</option><option value="drawn" ${bdy==='drawn'?'selected':''}>As drawn in the plan</option></select>
+  <div class="sub">${f.boundary?`Drawn: top ${f.boundary.top?'yes':'no'}, bottom ${f.boundary.bottom?'yes':'no'}; in the drawing: top ${f.boundary.in_drawing.top?'yes':'no'}, bottom ${f.boundary.in_drawing.bottom?'yes':'no'}`:''}</div></dd>
+  <dt>Boundary mark</dt><dd>${inp('boundary_mark',c.boundary_mark,'e.g. WR; empty for none')}<div class="sub">Written in the gaps of the green line. Left empty unless you set it; the drawing does not say what to write.</div></dd></dl>
+  ${(c.title_source||[]).length?`<details><summary class="sub">Label text as the drawing wrote it${c.title_edited?' (your wording is kept)':''}</summary><ul class="sub">${c.title_source.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
+  <ul class="checks">${C.checks.map(x=>`<li><span>${esc(x.check.replaceAll('_',' ').toLowerCase())}</span><span class="${x.ok?'pass':x.level==='ERROR'?'fail':'warn'}">${x.ok?'ok':esc(x.detail||'no')}</span></li>`).join('')}</ul>`;
+  const cfgEl=$('#cfg');
+  cfgEl.querySelectorAll('input[data-p]').forEach(el=>el.onchange=()=>change(el.dataset.p,el.type==='number'?(el.value===''?null:+el.value):el.value));
+  cfgEl.querySelectorAll('input[data-c]').forEach(el=>el.onchange=()=>change(el.dataset.c,el.checked));
+  $('#scale').onchange=e=>change('views.plan.scale',e.target.value);
+  $('#bdy').onchange=e=>change('views.plan.boundary',e.target.value);
+  $('#stall').onclick=()=>{const st=c.stations,ch=[];for(const k of ['previous','next'])for(const f of ['name','note'])ch.push({path:`stations.${k}.${f}`,value:v(st[k][f])});
+    cfgCall('/api/config/'+sel.key,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({changes:ch,apply_to_same_stations:true})}).then(()=>{if($('#cfgmsg'))$('#cfgmsg').textContent='Stations confirmed for every bridge between them.'})};
+  const dir=t=>cfgCall(`/api/config/${sel.key}/direction`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({instruction:t})});
+  $('#dirgo').onclick=()=>$('#dirtext').value&&dir($('#dirtext').value);
+  $('#dirtext').onkeydown=e=>{if(e.key==='Enter'&&e.target.value)dir(e.target.value)};
+  cfgEl.querySelectorAll('[data-dir]').forEach(el=>el.onclick=()=>dir(el.dataset.dir));
+  $('#addrow').onclick=()=>change('title',[...c.title,{text:{value:'',source:'user',confirm:false},proposed:false}]);
+  if($('#droprow'))$('#droprow').onclick=()=>change('title',c.title.slice(0,-1));
+  $('#creset').onclick=()=>cfgCall(`/api/config/${sel.key}/reset`,{method:'POST'});
+  const ask=async(task,btn)=>{btn.disabled=true;const was=btn.textContent;btn.textContent=task==='detect'?'Reading 2 sections… (about 2 minutes)':'Asking the model… (about a minute)';
+    const r=await cfgCall(`/api/config/${sel.key}/vlm/${task}`,{method:'POST'});btn.disabled=false;btn.textContent=was;
+    if(r&&r.model)$('#cfgmsg').textContent='Model: '+r.model.message+(r.model.notes?' — '+r.model.notes:'')};
+  $('#vdetect').onclick=e=>ask('detect',e.target);$('#vvalidate').onclick=e=>ask('validate',e.target);
+  cfgEl.querySelectorAll('[data-sa]').forEach(el=>el.onclick=()=>cfgCall(`/api/config/${sel.key}/suggestions/${el.dataset.sa}`,{method:'POST',headers:{'content-type':'application/json'},body:'{"action":"accept"}'}));
+  cfgEl.querySelectorAll('[data-sd]').forEach(el=>el.onclick=()=>cfgCall(`/api/config/${sel.key}/suggestions/${el.dataset.sd}`,{method:'POST',headers:{'content-type':'application/json'},body:'{"action":"dismiss"}'}));
+}
+let token=0;
+async function render(){
+  const t=++token,el=$('#plan');el.textContent='Rendering…';
+  try{const r=await api(`/api/bridges/${sel.key}/preview`,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+    const u=URL.createObjectURL(await r.blob());if(t===token)el.innerHTML=`<img alt="Key plan for ${esc(sel.label)}" src="${u}">`}
+  catch(e){if(t===token)el.textContent=e.message}
+}
+async function save(c){const r=await(await api('/api/bridges/'+sel.key,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify(c)})).json();const row=B.find(b=>b.key===sel.key);Object.assign(row,{review_status:r.review_status,chainage:r.chainage,label:r.label});pick(sel.key,false)}
+async function runExport(body){
+  $('#batch').disabled=true;
+  try{const {job}=await(await api('/api/export',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+    for(;;){const j=await(await api('/api/jobs/'+job)).json();$('#job').textContent=j.message;if(j.state!=='running'){if(j.result)$('#job').textContent=`${j.result.extracts_ok} written, ${j.result.extracts_failed} failed`;break}await new Promise(r=>setTimeout(r,1500))}
+    if(sel&&body.keys)$('#links').innerHTML=['png','pdf','svg','dxf'].map(f=>`<a href="/api/files/${sel.key}/${sel.key}.${f}" download>${f.toUpperCase()}</a>`).join(' ');
+  }catch(e){$('#job').textContent=e.message}
+  $('#batch').disabled=false;
+}
+$('#q').oninput=list;$('#fstatus').onchange=list;
+$('#rows').onclick=e=>{const r=e.target.closest('.row');if(r)pick(r.dataset.k)};
+$('#batch').onclick=()=>runExport({replace:true});
+$('#open').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=new FormData();d.append('file',f);$('#drawing').textContent='Uploading…';await api('/api/upload',{method:'POST',body:d});B=[];T=[];sel=null;X.meta=null;X.data=null;boot()};
+cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,moved:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag||!view)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;view.cx-=dx/view.z;view.cy+=dy/view.z;drag.x=e.clientX;drag.y=e.clientY;draw()};
+cv.onpointerup=e=>{if(drag&&!drag.moved&&view){const r=cv.getBoundingClientRect();let best=null,bd=144;B.forEach(b=>{if(!b.anchor||mode==='dxf'&&!X.opt.bridges)return;const d=(sx(b.anchor[0])-e.clientX+r.left)**2+(sy(b.anchor[1])-e.clientY+r.top)**2;if(d<bd){bd=d;best=b}});if(best)pick(best.key,false)}drag=null};
+cv.onwheel=e=>{e.preventDefault();if(!view)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,wx=view.cx+(mx-cv.clientWidth/2)/view.z,wy=view.cy-(my-cv.clientHeight/2)/view.z,f=Math.exp(-e.deltaY*.0015);view.z*=f;view.cx=wx-(mx-cv.clientWidth/2)/view.z;view.cy=wy+(my-cv.clientHeight/2)/view.z;draw()};
+addEventListener('resize',draw);matchMedia('(prefers-color-scheme:dark)').onchange=draw;
+let G=[];
+const size=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+const fileUrl=(r,f)=>`/api/files/${r.key}/${r.files[f].name}`;
+const links=r=>['dxf','pdf','png','svg'].filter(f=>r.files[f]).map(f=>`<a class="${f==='dxf'?'main':''}" href="${fileUrl(r,f)}" download="${esc(r.files[f].name)}" title="${size(r.files[f].bytes)}">${f.toUpperCase()}</a>`).join('');
+const shown=()=>{const q=$('#fq').value.toLowerCase(),v=$('#fv').value;return G.filter(r=>(!v||r.validation===v)&&(!q||`${r.label} ${r.chainage} ${r.span} ${r.kind}`.toLowerCase().includes(q)))};
+function gallery(){
+  const rows=shown();$('#fcount').textContent=`${rows.length} of ${G.length} key plans`;
+  $('#fzip').href=`/api/download?format=${$('#ffmt').value}&status=${$('#fv').value}&q=${encodeURIComponent($('#fq').value)}`;
+  $('#fzip').style.display=rows.length?'':'none';
+  $('#fgrid').innerHTML=rows.map(r=>`<article class="card"><button class="thumb" data-k="${esc(r.key)}" aria-label="Open ${esc(r.label)}">${r.files.png?`<img loading="lazy" alt="Key plan ${esc(r.label)}" src="/api/thumb/${r.key}">`:''}</button>
+    <div class="cbody"><div class="ctitle"><b>${esc(r.label)}</b><span class="badge ${r.validation}">${esc((r.validation||'').replace('_',' ').toLowerCase())}</span></div>
+    <div class="sub">${r.chainage!=null?'CH '+r.chainage:'No chainage'}${r.scale?' · 1:'+r.scale:''}${r.span?' · '+esc(r.span):''}</div><div class="dl">${links(r)}</div></div></article>`).join('')||`<div id="fempty">${G.length?'Nothing matches.':'No key plans generated yet. Use Export all.'}</div>`;
+}
+async function loadFiles(){try{G=await(await api('/api/generated')).json()}catch(e){G=[];$('#fcount').textContent=e.message}gallery()}
+function tab(name){
+  document.body.classList.toggle('files',name==='files');document.body.classList.toggle('audit',name==='audit');
+  for(const [k,id] of [['review','#tabReview'],['files','#tabFiles'],['audit','#tabAudit']])$(id).classList.toggle('on',k===name);
+  if(name==='files')loadFiles();else if(name==='audit')loadAudit();else requestAnimationFrame(draw)
+}
+$('#tabFiles').onclick=()=>tab('files');$('#tabReview').onclick=()=>tab('review');$('#tabAudit').onclick=()=>tab('audit');
+let A=null,atier='',agap='';
+const pct=x=>x==null?'n/a':x+'%';
+async function loadAudit(){
+  $('#abody').textContent='Reading the run…';
+  try{A=await(await api('/api/audit')).json()}
+  catch(e){A=null;$('#asum').textContent='';$('#abody').innerHTML=`<div id="fempty">${esc(e.message)}. Use Export all, then come back.</div>`;return}
+  auditView()
+}
+function auditView(){
+  const h=A.headline,t=h.tiers,ind=A.independent_reading,cu=A.curves,br=cu.boxes_reading,d=A.detection,e=A.engine;
+  const q=$('#aq').value.toLowerCase();
+  $('#asum').textContent=`${h.key_plans} key plans · audited ${A.generated.replace('T',' ').slice(0,16)}`;
+  $('#atierf').value=atier;
+  const card=(label,val,tier)=>`<button class="acard ${tier&&atier===tier?'on':''}" ${tier?`data-tier="${tier}"`:''}><b>${esc(val)}</b><span class="sub">${esc(label)}</span></button>`;
+  const rows=A.bridges.filter(b=>(!atier||b.tier===atier)&&(!agap||b.gaps.some(g=>g.code===agap))&&(!q||`${b.label} ${b.key} ${b.gaps.map(g=>g.title).join(' ')}`.toLowerCase().includes(q)));
+  const line=(n,x)=>`<tr><td>${esc(n)}</td><td class="num">${esc(x)}</td></tr>`;
+  const rate=(n,r)=>line(n,`${pct(r.rate)}  (${Object.entries(r).filter(([k])=>k!=='rate').map(([k,x])=>k.replaceAll('_',' ')+' '+x).join(', ')})`);
+  $('#abody').innerHTML=`<div class="acards">${card('Structures found',h.structures_found)}${card('Key plans',h.key_plans)}${card('Failed',t.failed,'failed')}${card('Needs data',t.needs_data,'needs_data')}${card('Ready to confirm',t.ready_to_confirm,'ready_to_confirm')}${card('Confirmed',t.confirmed,'confirmed')}${card('Pass every engine check',`${h.validated} (${pct(h.validated_pct)})`)}${card('Average completeness',pct(h.average_completeness_pct))}</div>
+  <details class="sub"><summary>What the tiers mean</summary><ul>${Object.entries(A.tier_meaning).map(([k,x])=>`<li><b>${esc(k.replaceAll('_',' '))}</b>: ${esc(x)}</li>`).join('')}</ul></details>
+  <div class="apanels">
+   <div class="apanel"><h3>What is missing (click to filter)</h3><table class="grid"><tr><th>Gap</th><th>Bridges</th><th></th></tr>${A.gaps_by_code.map(g=>`<tr data-gap="${esc(g.code)}" class="${agap===g.code?'on':''}" title="${esc(g.action)}"><td><span class="tag ${g.severity}">${esc(g.severity)}</span> ${esc(g.title)}</td><td class="num">${g.count}</td><td class="sub">${esc(g.action)}</td></tr>`).join('')||'<tr><td class="sub">Nothing is missing.</td></tr>'}</table></div>
+   <div class="apanel"><h3>Independent reading by the vision model</h3>${ind?`<table class="grid">${line('Sections read',`${ind.sections_read} (${ind.of_those_read} of the ${ind.sections_holding_bridges} that hold bridges)`)}${Object.entries(ind.rates).map(([k,r])=>rate(k.replaceAll('_',' '),r)).join('')}${line('Bridges the reading did not list',ind.bridges_not_listed.length)}</table><div class="sub">${esc(ind.note)}</div>`:'<div class="sub">Not run yet. <code>bridge-keyplan sections DXF --bridges --curves</code></div>'}</div>
+   <div class="apanel"><h3>Curves</h3><table class="grid">${line('Key plans with a curve table',cu.sheets_with_curve_table)}${cu.turn_not_recorded<h.key_plans?cu.turn.map(x=>line(`Track ${x.class}`,`${x.sheets} sheets, ${x.with_table} with a table`)).join(''):''}${line('Bends with no curve details',cu.bend_without_table.length)}${cu.drawing?line('Curve boxes in the drawing',`${cu.drawing.curve_boxes}, ${cu.drawing.boxes_tied_to_a_chainage_range} tied to a chainage range`):''}${br?line('Boxes the model read',`${br.read} of ${br.boxes}: ${br.agree} agree, ${br.differs} differ (${pct(br.agreement_pct)})`)+line('Bridges on a curve',`${br.bridges_with_curve_details_agreed} confirmed, ${br.bridges_with_curve_details_disputed} disputed, of ${br.bridges_on_a_curve}`):''}</table></div>
+   <div class="apanel"><h3>Detection and the engine</h3><table class="grid">${line('Structures',d.structures)}${line('Engine review status',Object.entries(d.review_status).map(([k,x])=>k.replaceAll('_',' ').toLowerCase()+' '+x).join(', '))}${line('Numbers missing from the sequence',d.numbering_gaps.length?d.numbering_gaps.join(', '):'none')}${line('Unlabelled structure-like clusters',d.possible_unlabeled)}${e?line('Grade posts read complete',pct(e.post_completeness_pct))+line('Written grades that agree with the levels',pct(e.grade_arithmetic_agrees_pct))+line('Curve boxes tied to a range',pct(e.curve_boxes_tied_pct)):''}</table></div>
+  </div>
+  <h3>Key plans (${rows.length} of ${A.bridges.length})${agap?` with “${esc(A.gaps_by_code.find(g=>g.code===agap)?.title||agap)}”`:''}</h3>
+  <table class="grid"><tr><th>Bridge</th><th>Tier</th><th>Complete</th><th>What is wrong</th><th>Curve</th></tr>${rows.map(b=>`<tr><td><button class="link" data-open="${esc(b.key)}">${esc(b.label)}</button><div class="sub">${esc(b.key)}</div></td><td><span class="badge t-${b.tier}">${esc(TIER[b.tier])}</span></td><td class="num">${b.completeness==null?'–':Math.round(b.completeness*100)+'%'}</td><td>${b.gaps.filter(g=>g.severity!=='info').map(g=>`<span class="tag ${g.severity}" title="${esc(g.detail)}">${esc(g.title)}</span>`).join('')}</td><td class="sub">${b.curve.turn_deg!=null?esc(b.curve.class)+' '+b.curve.turn_deg+'°':''}${b.curve.number?' · C.NO.'+esc(b.curve.number)+(b.curve.reading?' ('+esc(b.curve.reading)+')':''):''}</td></tr>`).join('')}</table>`;
+}
+const TIER={failed:'Failed',needs_data:'Needs data',ready_to_confirm:'Ready to confirm',confirmed:'Confirmed'};
+$('#abody').onclick=e=>{
+  const o=e.target.closest('[data-open]');if(o){tab('review');pick(o.dataset.open);return}
+  const c=e.target.closest('[data-tier]');if(c){atier=atier===c.dataset.tier?'':c.dataset.tier;auditView();return}
+  const r=e.target.closest('[data-gap]');if(r){agap=agap===r.dataset.gap?'':r.dataset.gap;auditView()}
+};
+$('#atierf').onchange=e=>{atier=e.target.value;auditView()};$('#aq').oninput=()=>A&&auditView();$('#arefresh').onclick=loadAudit;
+$('#fq').oninput=gallery;$('#fv').onchange=gallery;$('#ffmt').onchange=gallery;
+$('#fgrid').onclick=e=>{const b=e.target.closest('.thumb');if(!b)return;const r=G.find(x=>x.key===b.dataset.k);$('#dtitle').textContent=`${r.label} · ${(r.validation||'').replace('_',' ').toLowerCase()}`;$('#dlinks').innerHTML=links(r);$('#dimg').src=r.files.png?fileUrl(r,'png'):'';$('#dimg').alt='Key plan '+r.label;$('#dwhy').textContent=r.reasons.length?'To check: '+r.reasons.join(', ').replaceAll('_',' ').toLowerCase():'';$('#dlg').showModal()};
+$('#dclose').onclick=()=>$('#dlg').close();
+$('#mvOverview').onclick=()=>setMode('overview');$('#mvDxf').onclick=()=>setMode('dxf');
+$('#dxfFit').onclick=()=>dxfFit(false);$('#dxfAll').onclick=()=>dxfFit(true);
+$('#dxfLayers').onclick=()=>{const p=$('#layerpanel');p.hidden=!p.hidden;$('#dxfLayers').setAttribute('aria-expanded',String(!p.hidden))};
+const OPT={oText:'text',oGrid:'grid',oBridges:'bridges',oHatch:'hatch'};
+Object.keys(OPT).forEach(id=>$('#'+id).onchange=e=>{X.opt[OPT[id]]=e.target.checked;X.err=false;OPT[id]==='text'||OPT[id]==='hatch'?dxfSchedule(true):draw()});
+$('#lrows').onchange=e=>{const i=+e.target.dataset.l;e.target.checked?X.off.delete(i):X.off.add(i);X.err=false;dxfSchedule(true)};
+$('#lq').oninput=layerRows;
+$('#lAll').onclick=()=>{X.off.clear();layerRows();X.err=false;dxfSchedule(true)};
+$('#lNone').onclick=()=>{X.meta.layers.forEach(l=>X.off.add(l.id));layerRows();X.err=false;dxfSchedule(true)};
+cv.addEventListener('pointerdown',()=>{X.err=false;moved=true});cv.addEventListener('wheel',()=>{X.err=false;moved=true});
+cv.addEventListener('pointermove',e=>{if(!view)return;const r=cv.getBoundingClientRect();$('#coord').textContent=`X ${(view.cx+(e.clientX-r.left-cv.clientWidth/2)/view.z).toFixed(2)}   Y ${(view.cy-(e.clientY-r.top-cv.clientHeight/2)/view.z).toFixed(2)}`;mapStat()});
+cv.addEventListener('pointerleave',()=>{$('#coord').textContent='';mapStat()});
+boot();
+</script>
+</body>
+</html>

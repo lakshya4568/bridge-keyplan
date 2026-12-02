@@ -1,0 +1,44 @@
+{
+  "name": "default",
+  "description": "Words and limits for telling the parts of a drawing sheet apart. The logic is in sheets.py: nothing here names a drawing.",
+  "sheet_number": "sheet\\s*(?:no\\.?|number|#)?\\s*[:.\\-]?\\s*0*(\\d+)",
+  "limits": {
+    "size_tolerance": 0.05,
+    "min_frame_share": 0.01,
+    "min_content": 50,
+    "multi_sheet_share": 0.8,
+    "gap_text_heights": 1.4,
+    "min_part_items": 15,
+    "join_text_heights": 10.0,
+    "spanner_share": 0.45,
+    "fold_share": 0.05,
+    "key_plan_share": 0.25,
+    "table_rectilinear": 0.8,
+    "plan_rectilinear": 0.7
+  },
+  "parts": {
+    "key_plan": {"texts": ["key plan", "location plan", "index plan"]},
+    "l_section": {
+      "layers": ["profile", "pfl", "ordinate", "chainage", "formation", "gradient", "longitudinal", "l-section", "lsection"],
+      "texts": ["longitudinal section", "l-section", "l section", "ground level", "formation level", "rail level", "gradient"],
+      "min_layer_share": 0.3,
+      "min_text_hits": 2
+    },
+    "title_block": {
+      "texts": ["drawn", "checked", "approved", "scale", "date", "title", "project", "railway", "division", "drawing no", "sheet no", "designed", "prepared"],
+      "min_text_hits": 3
+    },
+    "legend": {"texts": ["legend"]},
+    "notes": {"texts": ["notes", "general notes"]}
+  },
+  "labels": {
+    "plan": "Plan",
+    "l_section": "L-section (longitudinal section)",
+    "key_plan": "Key plan",
+    "legend": "Legend",
+    "notes": "Notes",
+    "title_block": "Title block",
+    "table": "Table",
+    "other": "Other"
+  }
+}
